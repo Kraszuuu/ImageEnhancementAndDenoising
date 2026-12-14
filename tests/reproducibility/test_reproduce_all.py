@@ -24,7 +24,7 @@ def test_reproduce_all_dry_run_passes() -> None:
     )
 
     assert result.returncode == 0, result.stderr
-    assert "downloadData.py --check" in result.stdout
+    assert "data.py download --check" in result.stdout
     assert "evaluateAblations.py" in result.stdout
     assert "PACKAGE final tables and figures" in result.stdout
 

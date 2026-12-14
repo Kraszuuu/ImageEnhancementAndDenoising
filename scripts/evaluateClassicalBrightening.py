@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import sys
@@ -19,6 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from lowlight.classical.brighteners import build_brightener  # noqa: E402
 from lowlight.classical.denoisers import build_denoiser  # noqa: E402
+from lowlight.evaluation.io import format_cell, load_rows, metric_values, sha256  # noqa: E402
 from lowlight.metrics import (  # noqa: E402
     LpipsMetric,
     NiqeMetric,
@@ -26,7 +26,7 @@ from lowlight.metrics import (  # noqa: E402
     SsimMetric,
     resolve_device,
 )
-from lowlight.utils.io import load_rgb, read_csv_rows, write_csv_rows  # noqa: E402
+from lowlight.utils.io import load_rgb, write_csv_rows  # noqa: E402
 
 TEST_SPLITS = ("lol_test.csv", "lolv2_test.csv")
 METRIC_NAMES = ("psnr", "ssim", "lpips", "niqe")
@@ -94,18 +94,6 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def format_cell(value: object) -> object:
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            return "inf" if value > 0 else "-inf"
-        return f"{value:.6f}"
-    return value
-
-
 def bootstrap_ci(
     values: np.ndarray, resamples: int = 1000, ci: float = 0.95, seed: int = 0
 ) -> tuple[float, float]:
@@ -164,24 +152,6 @@ def summarize(rows: list[dict[str, object]]) -> list[dict[str, object]]:
                         }
                     )
     return output
-
-
-def load_rows(splits: list[str], limit: int) -> list[dict[str, str]]:
-    rows = []
-    for name in splits:
-        rows.extend(read_csv_rows(ROOT / "data" / "splits" / name))
-    if limit > 0:
-        rows = rows[:limit]
-    return rows
-
-
-def metric_values(
-    metrics: dict[str, object], prediction: np.ndarray, target: np.ndarray
-) -> dict[str, float]:
-    return {
-        name: float(metric.compute(prediction, target))  # type: ignore[attr-defined]
-        for name, metric in metrics.items()
-    }
 
 
 def select_examples(rows: list[dict[str, str]]) -> list[dict[str, str]]:

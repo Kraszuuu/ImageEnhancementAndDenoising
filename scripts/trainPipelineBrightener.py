@@ -96,7 +96,7 @@ def verify_cache(
     if not manifest_path.exists():
         raise SystemExit(
             f"missing pipeline source manifest: {manifest_path}; "
-            "run scripts/precomputePipelineSources.py"
+            "run scripts/precompute.py pipeline-sources"
         )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if denoiser == "classical":
@@ -115,7 +115,7 @@ def verify_cache(
     if missing:
         raise SystemExit(
             f"missing {len(missing)} pipeline source cache files, e.g. {missing[0]}; "
-            "run scripts/precomputePipelineSources.py"
+            "run scripts/precompute.py pipeline-sources"
         )
     return manifest
 

@@ -12,6 +12,7 @@ from lowlight.evaluation.aggregation import (
     per_image_mean,
 )
 from lowlight.evaluation.failure_analysis import analyze_rows, failure_metrics
+from lowlight.evaluation.io import format_cell, load_rows, metric_values, sha256
 from lowlight.evaluation.statistics import (
     PairedTestResult,
     bootstrap_ci,
@@ -30,9 +31,13 @@ __all__ = [
     "bootstrap_ci",
     "failure_metrics",
     "filter_rows",
+    "format_cell",
     "holm_correction",
+    "load_rows",
     "load_source",
     "load_sources",
+    "metric_values",
     "paired_test",
     "per_image_mean",
+    "sha256",
 ]

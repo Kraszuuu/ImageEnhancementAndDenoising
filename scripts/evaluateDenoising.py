@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import math
 import platform
@@ -18,6 +17,7 @@ import torch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from lowlight.evaluation.io import format_cell, load_rows, metric_values, sha256  # noqa: E402
 from lowlight.metrics import (  # noqa: E402
     LpipsMetric,
     NiqeMetric,
@@ -29,7 +29,7 @@ from lowlight.metrics import (  # noqa: E402
 from lowlight.metrics.runner import PER_IMAGE_COLUMNS, SUMMARY_COLUMNS  # noqa: E402
 from lowlight.models import build_model, count_parameters, denoise_full_image  # noqa: E402
 from lowlight.training.checkpointing import CheckpointManager  # noqa: E402
-from lowlight.utils.io import load_rgb, read_csv_rows, write_csv_rows  # noqa: E402
+from lowlight.utils.io import load_rgb, write_csv_rows  # noqa: E402
 from lowlight.utils.noise import load_noise_config  # noqa: E402
 
 TEST_SPLITS = ("lol_test.csv", "lolv2_test.csv")
@@ -60,34 +60,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--timing-iters", type=int, default=50)
     parser.add_argument("--force", action="store_true")
     return parser.parse_args()
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def format_cell(value: object) -> object:
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            return "inf" if value > 0 else "-inf"
-        return f"{value:.6f}"
-    return value
-
-
-def load_rows(splits: list[str]) -> list[dict[str, str]]:
-    rows = []
-    for name in splits:
-        rows.extend(read_csv_rows(ROOT / "data" / "splits" / name))
-    return rows
-
-
-def metric_values(
-    metrics: dict[str, object], prediction: np.ndarray, target: np.ndarray
-) -> dict[str, float]:
-    return {
-        name: float(metric.compute(prediction, target))  # type: ignore[attr-defined]
-        for name, metric in metrics.items()
-    }
 
 
 def synchronize(device: torch.device) -> None:

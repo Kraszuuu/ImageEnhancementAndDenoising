@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import math
 import platform
 import sys
 import time
@@ -20,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from lowlight.classical.denoisers import build_denoiser  # noqa: E402
+from lowlight.evaluation.io import format_cell, sha256  # noqa: E402
 from lowlight.metrics import (  # noqa: E402
     LpipsMetric,
     NiqeMetric,
@@ -52,18 +51,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--force", action="store_true")
     return parser.parse_args()
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def format_cell(value: object) -> object:
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            return "inf" if value > 0 else "-inf"
-        return f"{value:.6f}"
-    return value
 
 
 def batch_lpips(

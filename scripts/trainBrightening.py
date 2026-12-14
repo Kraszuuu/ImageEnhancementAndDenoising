@@ -84,7 +84,8 @@ def verify_cache(
     manifest_path = cache_dir / "cache_manifest.json"
     if not manifest_path.exists():
         raise SystemExit(
-            f"missing D_fixed cache manifest: {manifest_path}; run scripts/precomputeDFixed.py"
+            f"missing D_fixed cache manifest: {manifest_path}; "
+            "run scripts/precompute.py d-fixed"
         )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     expected = sha256_file(d_fixed_path)
@@ -96,7 +97,7 @@ def verify_cache(
     if missing:
         raise SystemExit(
             f"missing {len(missing)} D_fixed cache files, e.g. {missing[0]}; "
-            "run scripts/precomputeDFixed.py"
+            "run scripts/precompute.py d-fixed"
         )
     return manifest
 

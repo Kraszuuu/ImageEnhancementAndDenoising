@@ -107,7 +107,7 @@ class BrighteningDataset(Dataset):
             if not path.exists():
                 raise FileNotFoundError(
                     f"missing D_fixed cache for {row.image_id}: {path}; "
-                    "run scripts/precomputeDFixed.py"
+                    "run scripts/precompute.py d-fixed"
                 )
             return np.load(path).astype(np.float64)
         return load_rgb(row.low_path)

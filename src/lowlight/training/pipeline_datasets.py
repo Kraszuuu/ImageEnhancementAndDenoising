@@ -87,7 +87,7 @@ class PipelineBrighteningDataset(Dataset):
         if not path.exists():
             raise FileNotFoundError(
                 f"missing pipeline source cache for {row.image_id}: {path}; "
-                "run scripts/precomputePipelineSources.py"
+                "run scripts/precompute.py pipeline-sources"
             )
         return np.load(path).astype(np.float64)
 

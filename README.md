@@ -37,10 +37,10 @@ non-demo work and is included in the lock file.
 The downloader uses pinned revisions by default. Requires network access.
 
 ```powershell
-python scripts\downloadData.py --dataset lol
-python scripts\downloadData.py --dataset lolv2-real
-python scripts\downloadData.py --dataset lolv2-synthetic --backup-only
-python scripts\downloadData.py --check
+python scripts\data.py download --dataset lol
+python scripts\data.py download --dataset lolv2-real
+python scripts\data.py download --dataset lolv2-synthetic --backup-only
+python scripts\data.py download --check
 ```
 
 Pinned sources:
@@ -57,9 +57,9 @@ LOL has no clear license. Do not redistribute its raw images. See
 ## Manifests and frozen splits
 
 ```powershell
-python scripts\auditData.py
-python scripts\buildManifests.py
-python scripts\buildSplits.py
+python scripts\data.py audit
+python scripts\data.py manifests
+python scripts\data.py splits
 ```
 
 This writes pair manifests, scene-grouped train/validation/test splits and their
@@ -104,9 +104,9 @@ python scripts\validateMetrics.py
 python scripts\calibrateNoise.py
 
 # Classical and CNN denoising
-python scripts\tuneClassicalDenoising.py
+python scripts\tune.py denoising
 python scripts\evaluateClassicalDenoising.py
-python scripts\benchmarkUnet.py
+python scripts\benchmark.py unet
 python scripts\trainDenoising.py --config configs\training\denoising.yaml --seed 0
 python scripts\trainDenoising.py --config configs\training\denoising.yaml --seed 1
 python scripts\trainDenoising.py --config configs\training\denoising.yaml --seed 2
@@ -114,9 +114,9 @@ python scripts\evaluateDenoising.py
 python scripts\evaluateDFixed.py
 
 # Classical and CNN brightening
-python scripts\tuneClassicalBrightening.py
+python scripts\tune.py brightening
 python scripts\evaluateClassicalBrightening.py
-python scripts\precomputeDFixed.py
+python scripts\precompute.py d-fixed
 python scripts\trainBrightening.py --track raw --seed 0
 python scripts\trainBrightening.py --track raw --seed 1
 python scripts\trainBrightening.py --track raw --seed 2
@@ -126,9 +126,9 @@ python scripts\trainBrightening.py --track d_fixed --seed 2
 python scripts\evaluateBrightening.py
 
 # Combined pipelines and end-to-end models
-python scripts\precomputePipelineSources.py --checkpoint checkpoints\denoising_cnn\seed0\best.pt --cache-dir outputs\pipeline_source_cache\cnn\seed0
-python scripts\precomputePipelineSources.py --checkpoint checkpoints\denoising_cnn\seed1\best.pt --cache-dir outputs\pipeline_source_cache\cnn\seed1
-python scripts\precomputePipelineSources.py --checkpoint checkpoints\denoising_cnn\seed2\best.pt --cache-dir outputs\pipeline_source_cache\cnn\seed2
+python scripts\precompute.py pipeline-sources --checkpoint checkpoints\denoising_cnn\seed0\best.pt --cache-dir outputs\pipeline_source_cache\cnn\seed0
+python scripts\precompute.py pipeline-sources --checkpoint checkpoints\denoising_cnn\seed1\best.pt --cache-dir outputs\pipeline_source_cache\cnn\seed1
+python scripts\precompute.py pipeline-sources --checkpoint checkpoints\denoising_cnn\seed2\best.pt --cache-dir outputs\pipeline_source_cache\cnn\seed2
 python scripts\trainPipelineBrightener.py --denoiser classical --seed 0
 python scripts\trainPipelineBrightener.py --denoiser classical --seed 1
 python scripts\trainPipelineBrightener.py --denoiser classical --seed 2

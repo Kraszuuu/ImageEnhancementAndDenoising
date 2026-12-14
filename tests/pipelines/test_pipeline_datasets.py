@@ -53,7 +53,7 @@ def test_pipeline_brightening_dataset_uses_cache(tmp_path: Path) -> None:
 def test_pipeline_brightening_dataset_rejects_missing_cache(tmp_path: Path) -> None:
     row = _make_row(tmp_path, "a")
     dataset = PipelineBrighteningDataset([row], cache_dir=tmp_path / "missing", training=False)
-    with pytest.raises(FileNotFoundError, match="precomputePipelineSources"):
+    with pytest.raises(FileNotFoundError, match="precompute.py pipeline-sources"):
         dataset[0]
 
 

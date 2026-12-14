@@ -77,27 +77,27 @@ def build_stage_steps(seeds: list[int]) -> dict[str, list[Step]]:
     data = [
         Step(
             "download LOL",
-            "downloadData.py",
-            ("--dataset", "lol"),
+            "data.py",
+            ("download", "--dataset", "lol"),
             outputs=("data/raw/lol",),
             requires_download=True,
         ),
         Step(
             "download LOL-v2 Real",
-            "downloadData.py",
-            ("--dataset", "lolv2-real"),
+            "data.py",
+            ("download", "--dataset", "lolv2-real"),
             outputs=("data/raw/lolv2-real",),
             requires_download=True,
         ),
         Step(
             "record LOL-v2 Synthetic backup metadata",
-            "downloadData.py",
-            ("--dataset", "lolv2-synthetic", "--backup-only"),
+            "data.py",
+            ("download", "--dataset", "lolv2-synthetic", "--backup-only"),
             requires_download=True,
         ),
-        Step("audit datasets", "auditData.py", always=True),
-        Step("build manifests", "buildManifests.py", always=True),
-        Step("build frozen splits", "buildSplits.py", always=True),
+        Step("audit datasets", "data.py", ("audit",), always=True),
+        Step("build manifests", "data.py", ("manifests",), always=True),
+        Step("build frozen splits", "data.py", ("splits",), always=True),
     ]
     metrics = [
         Step("validate metric fixtures", "validateMetrics.py", always=True),
@@ -106,7 +106,8 @@ def build_stage_steps(seeds: list[int]) -> dict[str, list[Step]]:
     denoising = [
         Step(
             "tune classical denoisers",
-            "tuneClassicalDenoising.py",
+            "tune.py",
+            ("denoising",),
             outputs=("configs/classical/denoising_frozen.yaml",),
         ),
         Step(
@@ -119,7 +120,8 @@ def build_stage_steps(seeds: list[int]) -> dict[str, list[Step]]:
         Step("classical denoising figures", "makeClassicalFigures.py", always=True),
         Step(
             "benchmark U-Net",
-            "benchmarkUnet.py",
+            "benchmark.py",
+            ("unet",),
             outputs=("results/denoising_cnn/benchmark.csv",),
             always=True,
         ),
@@ -151,14 +153,15 @@ def build_stage_steps(seeds: list[int]) -> dict[str, list[Step]]:
             locked=True,
             force_flag=True,
         ),
-        Step("benchmark U-Net timing", "benchmarkCnnTiming.py", always=True),
+        Step("benchmark U-Net timing", "benchmark.py", ("timing",), always=True),
         Step("compare denoising methods", "compareDenoising.py", always=True),
         Step("denoising figures", "makeDenoisingFigures.py", always=True),
     ]
     brightening = [
         Step(
             "tune classical brighteners",
-            "tuneClassicalBrightening.py",
+            "tune.py",
+            ("brightening",),
             outputs=("configs/classical/brightening_frozen.yaml",),
         ),
         Step(
@@ -170,7 +173,8 @@ def build_stage_steps(seeds: list[int]) -> dict[str, list[Step]]:
         ),
         Step(
             "precompute D_fixed sources",
-            "precomputeDFixed.py",
+            "precompute.py",
+            ("d-fixed",),
             outputs=("outputs/d_fixed_cache/cache_manifest.json",),
             force_flag=True,
         ),
@@ -204,8 +208,9 @@ def build_stage_steps(seeds: list[int]) -> dict[str, list[Step]]:
         *[
             Step(
                 f"precompute CNN denoiser sources seed {seed}",
-                "precomputePipelineSources.py",
+                "precompute.py",
                 (
+                    "pipeline-sources",
                     "--checkpoint",
                     f"checkpoints/denoising_cnn/seed{seed}/best.pt",
                     "--cache-dir",
@@ -557,7 +562,7 @@ def run_data(
     args: argparse.Namespace,
     metadata: dict[str, object],
 ) -> int:
-    check = [python, str(ROOT / "scripts" / "downloadData.py"), "--check"]
+    check = [python, str(ROOT / "scripts" / "data.py"), "download", "--check"]
     download_steps = [step for step in steps if step.requires_download]
     rebuild_steps = [step for step in steps if not step.requires_download]
     if args.dry_run:
